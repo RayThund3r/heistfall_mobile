@@ -788,6 +788,16 @@ body.touchui #tui .tb:active{border-color:var(--gold)!important}
 #jobcard{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:60;min-width:240px;text-align:center;color:#fff;font:600 14px system-ui,sans-serif;padding:18px 28px;border-radius:20px;border:var(--ge);border-top:3px solid var(--gold);background:var(--gl);box-shadow:var(--gs);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);pointer-events:none}
 #jobcard b{display:block;font-size:30px;color:var(--gold);margin:6px 0}
 </style>
+<style id="v22">
+#shop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;width:min(360px,92vw);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:20px;border:1px solid rgba(255,255,255,.16);border-top:3px solid #ffcf33;background:rgba(12,17,32,.92);color:#fff;font:600 14px system-ui,sans-serif}
+#shop b{font-size:18px;letter-spacing:.2em;color:#ffcf33}
+#shop button{display:flex;gap:8px;align-items:center;text-align:left;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;font:inherit;cursor:pointer}
+#shop button i{flex:1;font:400 12px system-ui;opacity:.65}
+#shop button em{font-style:normal;color:#7dffb0}
+#shop button:disabled{opacity:.5}
+/* blur behind panels costs speed, so phones get plain glass */
+@media (pointer:coarse){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+</style>
 <script id="main" type="text/plain">
 const $=i=>document.getElementById(i),M=$('m'),Hd=$('h');
 const CH=[{n:'Ghost',c:0x4aa8ff,spd:9,hp:80,cd:4,d:'Fast and slippery'},{n:'Brute',c:0xff6b4a,spd:7,hp:150,cd:5,d:'Tanky, heavy pulse'},{n:'Hacker',c:0x7dff8a,spd:8,hp:100,cd:2.2,d:'Fast pulse recharge'}];
@@ -5356,7 +5366,7 @@ addEventListener('touchend',e=>{const m=$('m');if(!m||!(m.classList.contains('in
   if(!spots.length){notify('No job nearby. Try again from a city street.');return}
   const q=spots[Math.random()*spots.length|0].m.position;let done=0;try{done=+localStorage.getItem('hf_jobs_done')||0}catch(e){}const big=done%3==2;bar.id='jobbar';
   J={step:0,t:180,home:{x:p.x,z:p.z},x:q.x,z:q.z,m:beam(q.x,q.z,0xffcf33),lx:p.x,lz:p.z,last:performance.now()};
-  wpSet(J.x,J.z);J.big=big;if(big){J.t=210;notify('BIG SCORE: more guards, triple pay')}banner(big?'THE BIG SCORE':'GETAWAY JOB');J.g=guards(J.x,J.z,big?5:Math.min(4,2+(streak>>1)));J.born=performance.now();notify('Stay out of the red sight cones to earn a ghost bonus')}
+  wpSet(J.x,J.z);if(own().time)J.t+=25;J.big=big;if(big){J.t=210;notify('BIG SCORE: more guards, triple pay')}banner(big?'THE BIG SCORE':'GETAWAY JOB');J.g=guards(J.x,J.z,big?5:Math.min(4,2+(streak>>1)));J.born=performance.now();notify('Stay out of the red sight cones to earn a ghost bonus')}
  addEventListener('keydown',e=>{if(e.code==='KeyJ'&&!e.repeat)toggle()});btn.onclick=toggle;
  setInterval(()=>{try{const live=run&&S&&S.ph==4;btn.style.display='none';btn.textContent=J?'QUIT JOB':'JOB';
   if(!J){bar.style.display='none';return}const now=performance.now(),dt=Math.min(.5,(now-J.last)/1000);J.last=now;
@@ -5369,21 +5379,27 @@ addEventListener('touchend',e=>{const m=$('m');if(!m||!(m.classList.contains('in
     bar.style.display='block';bar.textContent='Checkpoint '+(J.i+1)+' of '+J.pts.length+'  |  '+Math.round(dist)+' m  |  '+Math.ceil(J.t)+' s';return}
   if(J.step==0&&dist<6){if(!J.hold){J.hold=.001;reportW(Math.min(5,1+streak));notify('Cracking the safe. Stay in the light!')}J.hold+=dt}
   if(dist<6&&(J.step==1||J.hold>=crack())){if(J.step==0){J.step=1;J.x=J.home.x;J.z=J.home.z;W.remove(J.m);J.m.geometry.dispose();J.m.material.dispose();J.m=beam(J.x,J.z,0x44ff88);wpSet(J.x,J.z);reportW(Math.min(5,2+streak));banner('BAG SECURED. GET BACK!')}
-    else{const pay=Math.round((5000+streak*2500+Math.round(J.t)*20)*rankUp()*(J.seen?1:1.5)*(J.big?3:1));card(pay,J);S.sc+=pay;streak++;best=Math.max(best,streak);try{localStorage.setItem('hf_job_best',best)}catch(e){}S.wl=0;end((J.seen?'Got away: +$':'Ghost getaway (bonus): +$')+pay.toLocaleString());banner('JOB DONE');return}}
+    else{const pay=Math.round((5000+streak*2500+Math.round(J.t)*20)*rankUp()*(J.seen?1:1.5)*(J.big?3:1)*(own().fixer?1.25:1));if(own().time&&J.big)J.t+=0;card(pay,J);S.sc+=pay;streak++;best=Math.max(best,streak);try{localStorage.setItem('hf_job_best',best)}catch(e){}S.wl=0;end((J.seen?'Got away: +$':'Ghost getaway (bonus): +$')+pay.toLocaleString());banner('JOB DONE');return}}
   bar.style.display='block';bar.textContent=(J.step?'Return to the green light':J.hold?'Cracking '+Math.min(100,Math.round(J.hold/crack()*100))+'%':'Crack the safe at the gold light')+'  |  '+Math.round(dist)+' m  |  '+Math.ceil(J.t)+' s  |  streak '+streak+' (best '+best+')'}catch(e){console.warn('job',e);end()}},200);
  /* guards walk a circle round the safe; the red cone is what each one can see */
  function guards(x,z,n){const body=new THREE.MeshLambertMaterial({color:0x1d2a4a}),skin=new THREE.MeshLambertMaterial({color:0xc98f6b}),see=new THREE.MeshBasicMaterial({color:0xff3344,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide});
   return Array.from({length:n},(_,i)=>{const m=new THREE.Group(),add=(g,mat,y)=>{const o=new THREE.Mesh(g,mat);o.position.y=y;m.add(o);return o};
    add(new THREE.CylinderGeometry(.34,.28,1.4,10),body,.75);add(new THREE.SphereGeometry(.3,10,8),skin,1.72);
-   add(new THREE.CircleGeometry(9,18,-Math.PI/2-.5,1),see,.16).rotation.x=-Math.PI/2;W.add(m);
+   add(new THREE.CircleGeometry(own().quiet?6.5:9,18,-Math.PI/2-.5,1),see,.16).rotation.x=-Math.PI/2;W.add(m);
    return{m,x,z,a:i*Math.PI*2/n,r:7+i%2*4,d:i%2?-1:1}})}
  let gt=performance.now();
  (function walk(){requestAnimationFrame(walk);const now=performance.now(),dt=Math.min(.05,(now-gt)/1000);gt=now;
   if(!J||!J.g||!run||PM||CUT||!S||S.ph!=4)return;const p=P.position;
   for(const o of J.g){o.a+=dt*.45*o.d;const gx=o.x+Math.cos(o.a)*o.r,gz=o.z+Math.sin(o.a)*o.r,h=Math.atan2(-Math.sin(o.a)*o.d,Math.cos(o.a)*o.d);
    o.m.position.set(gx,0,gz);o.m.rotation.y=h;const dx=p.x-gx,dz=p.z-gz,d=Math.hypot(dx,dz);
-   const sees=p.y<3&&(d<1.6||d<9&&Math.cos(Math.atan2(dx,dz)-h)>Math.cos(.5));
+   const sees=p.y<3&&(d<1.6||d<(own().quiet?6.5:9)&&Math.cos(Math.atan2(dx,dz)-h)>Math.cos(.5));
    if(sees&&!J.seen&&now-J.born>3000){J.seen=true;J.t=Math.max(10,J.t-20);reportW(Math.min(5,3+streak));banner('SPOTTED!');notify('The alarm is up: 20 seconds lost')}}})();
+ const own=()=>{try{return JSON.parse(localStorage.getItem('hf_perks')||'{}')}catch(e){return{}}};
+ const PERKS=[['time','Extra time','+25 s on every heist',10000],['quiet','Soft shoes','Guards see less far',20000],['fixer','The fixer','Heists pay 25% more',40000]];
+ function shop(){if(document.getElementById('shop'))return;const d=document.createElement('div');d.id='shop';try{document.exitPointerLock()}catch(e){}
+  const draw=()=>{const o=own();d.innerHTML='<b>CREW SHOP</b><small>Cash $'+S.sc.toLocaleString()+'</small>'+PERKS.map(q=>'<button data-k="'+q[0]+'"'+(o[q[0]]?' disabled':'')+'>'+q[1]+' <i>'+q[2]+'</i> <em>'+(o[q[0]]?'OWNED':'$'+q[3].toLocaleString())+'</em></button>').join('')+'<button data-k="x">Close</button>'};
+  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k=='x'){d.remove();return}const q=PERKS.find(a=>a[0]==k),o=own();if(S.sc<q[3]){notify('Not enough cash');return}S.sc-=q[3];o[k]=1;try{localStorage.setItem('hf_perks',JSON.stringify(o))}catch(x){}draw()};
+  draw();document.body.appendChild(d)}
  function card(pay,j){const c=document.createElement('div');c.id='jobcard';c.innerHTML=(j.big?'BIG SCORE COMPLETE':'JOB COMPLETE')+'<b>+$'+pay.toLocaleString()+'</b>'+(j.seen?'Alarm raised':'Ghost getaway +50%')+' &middot; '+Math.round(j.t)+' s to spare';document.body.appendChild(c);setTimeout(()=>c.remove(),4500)}
  function crack(){let n=0;try{n=+localStorage.getItem('hf_jobs_done')||0}catch(e){}return 6-Math.min(4,n/3|0)*.75}
  const RANKS=['Rookie','Runner','Wheelman','Crew Boss','Legend'];
@@ -5401,7 +5417,7 @@ addEventListener('touchend',e=>{const m=$('m');if(!m||!(m.classList.contains('in
    const a=c[0],b=a&&c.find(q=>q.distanceTo(a)>30);if(!b)return;
    const mk=(q,col)=>{const m=beam(q.x,q.z,col);m.scale.set(.8,.25,.8);m.position.y=7.5;return{m,x:q.x,z:q.z,armed:false}};
    marks=[Object.assign(mk(a,0xb65cff),{go:toggle}),Object.assign(mk(b,0x33d6ff),{go:()=>{if(S.drv)race();else notify('Bring a car to start the race')}})];
-   notify('New: purple marker starts a heist, blue starts a race')}
+   const sh=a&&c.find(q=>q.distanceTo(a)>18&&q.distanceTo(b)>18);if(sh)marks.push(Object.assign(mk(sh,0x44ff88),{go:shop}));notify('Markers: purple heist, blue race, green crew shop')}
   for(const k of marks){k.m.visible=!J;const d=Math.hypot(p.x-k.x,p.z-k.z);if(d>9)k.armed=true;else if(d<4&&k.armed&&!J){k.armed=false;k.go()}}}catch(e){console.warn('markers',e)}},300)})();
 // ===== v14: phone map =====
 /* the tap is caught before any touch layer sees it, by checking where the finger landed */
@@ -5450,6 +5466,8 @@ setInterval(()=>{try{const b=document.body.classList;if(!b.contains('touchui')||
   /* drop a first corner that would send you backwards */
   const q=RTE.pts;while(q.length>2&&(q[1][0]-p.x)*(q[2][0]-q[1][0])+(q[1][1]-p.z)*(q[2][1]-q[1][1])<0&&Math.hypot(q[1][0]-p.x,q[1][1]-p.z)<30)q.splice(1,1)};
 })();
+// ===== v22: speed - hidden things are no longer walked through every frame =====
+(()=>{const P0=THREE.Object3D.prototype,o=P0.updateMatrixWorld;P0.updateMatrixWorld=function(f){if(!this.visible&&this.parent){if(f)this.matrixWorldNeedsUpdate=true;return}o.call(this,f)}})();
 // ======== 99-boot: start the game ========
 ensureUI();deviceInit();applyGfx();intro();loop();
 
