@@ -749,6 +749,18 @@ body.touchui #tui .tray{position:fixed!important;left:50%!important;top:50%!impo
 @media (pointer:coarse) and (orientation:portrait){#turn{display:flex}}
 </style>
 <div id="turn"><b>&#8635;</b>Turn your phone sideways to play</div>
+<style id="v19">
+/* phones: pause and view sit in the top corner, left of the mini map */
+body.touchui #tui .tb.t-pause{left:auto!important;right:calc(env(safe-area-inset-right,0px) + 104px)!important;top:calc(env(safe-area-inset-top,0px) + 8px)!important;bottom:auto!important}
+body.touchui #tui .tb.t-view:not(.tray .tb){position:absolute!important;left:auto!important;right:calc(env(safe-area-inset-right,0px) + 158px)!important;top:calc(env(safe-area-inset-top,0px) + 8px)!important;bottom:auto!important}
+/* things that repeat what is already on screen */
+body.touchui #fhud,body.touchui #gps{display:none!important}
+body.touchui.riding #cm.isprompt{visibility:hidden}
+/* route card sits under the compass line, messages under the route card */
+body.touchui #navp{top:calc(env(safe-area-inset-top,0px) + 8px)!important;max-width:240px!important;transform-origin:top center}
+body.touchui.routed #cmp{display:none!important}
+body.touchui #nt{top:calc(env(safe-area-inset-top,0px) + 62px)!important;bottom:auto!important;max-width:44vw}
+</style>
 <script id="main" type="text/plain">
 const $=i=>document.getElementById(i),M=$('m'),Hd=$('h');
 const CH=[{n:'Ghost',c:0x4aa8ff,spd:9,hp:80,cd:4,d:'Fast and slippery'},{n:'Brute',c:0xff6b4a,spd:7,hp:150,cd:5,d:'Tanky, heavy pulse'},{n:'Hacker',c:0x7dff8a,spd:8,hp:100,cd:2.2,d:'Fast pulse recharge'}];
@@ -5310,14 +5322,14 @@ addEventListener('touchend',e=>{const m=$('m');if(!m||!(m.classList.contains('in
  const bar=el('div','position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:30;display:none;background:rgba(8,12,20,.75);color:#fff;font:700 14px system-ui;padding:8px 16px;border-radius:12px;white-space:nowrap;pointer-events:none');
  const btn=el('button','position:fixed;right:52%;top:8px;z-index:31;display:none;background:#ffcf33;color:#111;border:0;border-radius:24px;font:800 13px system-ui;padding:12px 16px');
  const beam=(x,z,col)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,60,16,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));m.position.set(x,30,z);W.add(m);return m};
- function end(msg){if(!J)return;W.remove(J.m);J.m.geometry.dispose();J.m.material.dispose();J=null;try{wpClear()}catch(e){}if(msg)notify(msg)}
+ function end(msg){if(!J)return;(J.g||[]).forEach(o=>W.remove(o.m));W.remove(J.m);J.m.geometry.dispose();J.m.material.dispose();J=null;try{wpClear()}catch(e){}if(msg)notify(msg)}
  function toggle(){if(!run||!S||S.ph!=4)return;if(J){streak=0;end('Job cancelled');return}
   const p=P.position,d=v=>Math.hypot(v.m.position.x-p.x,v.m.position.z-p.z);
   const spots=VH.filter(v=>v.m&&!['heli','plane','balloon','boat'].includes(v.ty)&&d(v)>90&&d(v)<260);
   if(!spots.length){notify('No job nearby. Try again from a city street.');return}
   const q=spots[Math.random()*spots.length|0].m.position;
   J={step:0,t:180,home:{x:p.x,z:p.z},x:q.x,z:q.z,m:beam(q.x,q.z,0xffcf33),lx:p.x,lz:p.z,last:performance.now()};
-  wpSet(J.x,J.z);banner('GETAWAY JOB')}
+  wpSet(J.x,J.z);banner('GETAWAY JOB');J.g=guards(J.x,J.z,Math.min(4,2+(streak>>1)));J.born=performance.now();notify('Stay out of the red sight cones to earn a ghost bonus')}
  addEventListener('keydown',e=>{if(e.code==='KeyJ'&&!e.repeat)toggle()});btn.onclick=toggle;
  setInterval(()=>{try{const live=run&&S&&S.ph==4;btn.style.display='none';btn.textContent=J?'QUIT JOB':'JOB';
   if(!J){bar.style.display='none';return}const now=performance.now(),dt=Math.min(.5,(now-J.last)/1000);J.last=now;
@@ -5330,8 +5342,21 @@ addEventListener('touchend',e=>{const m=$('m');if(!m||!(m.classList.contains('in
     bar.style.display='block';bar.textContent='Checkpoint '+(J.i+1)+' of '+J.pts.length+'  |  '+Math.round(dist)+' m  |  '+Math.ceil(J.t)+' s';return}
   if(J.step==0&&dist<6){if(!J.hold){J.hold=.001;reportW(Math.min(5,1+streak));notify('Cracking the safe. Stay in the light!')}J.hold+=dt}
   if(dist<6&&(J.step==1||J.hold>=6)){if(J.step==0){J.step=1;J.x=J.home.x;J.z=J.home.z;W.remove(J.m);J.m.geometry.dispose();J.m.material.dispose();J.m=beam(J.x,J.z,0x44ff88);wpSet(J.x,J.z);reportW(Math.min(5,2+streak));banner('BAG SECURED. GET BACK!')}
-    else{const pay=Math.round((5000+streak*2500+Math.round(J.t)*20)*rankUp());S.sc+=pay;streak++;best=Math.max(best,streak);try{localStorage.setItem('hf_job_best',best)}catch(e){}S.wl=0;end('Clean getaway: +$'+pay.toLocaleString());banner('JOB DONE');return}}
+    else{const pay=Math.round((5000+streak*2500+Math.round(J.t)*20)*rankUp()*(J.seen?1:1.5));S.sc+=pay;streak++;best=Math.max(best,streak);try{localStorage.setItem('hf_job_best',best)}catch(e){}S.wl=0;end((J.seen?'Got away: +$':'Ghost getaway (bonus): +$')+pay.toLocaleString());banner('JOB DONE');return}}
   bar.style.display='block';bar.textContent=(J.step?'Return to the green light':J.hold?'Cracking '+Math.min(100,Math.round(J.hold/6*100))+'%':'Crack the safe at the gold light')+'  |  '+Math.round(dist)+' m  |  '+Math.ceil(J.t)+' s  |  streak '+streak+' (best '+best+')'}catch(e){console.warn('job',e);end()}},200);
+ /* guards walk a circle round the safe; the red cone is what each one can see */
+ function guards(x,z,n){const body=new THREE.MeshLambertMaterial({color:0x1d2a4a}),skin=new THREE.MeshLambertMaterial({color:0xc98f6b}),see=new THREE.MeshBasicMaterial({color:0xff3344,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide});
+  return Array.from({length:n},(_,i)=>{const m=new THREE.Group(),add=(g,mat,y)=>{const o=new THREE.Mesh(g,mat);o.position.y=y;m.add(o);return o};
+   add(new THREE.CylinderGeometry(.34,.28,1.4,10),body,.75);add(new THREE.SphereGeometry(.3,10,8),skin,1.72);
+   add(new THREE.CircleGeometry(9,18,-Math.PI/2-.5,1),see,.16).rotation.x=-Math.PI/2;W.add(m);
+   return{m,x,z,a:i*Math.PI*2/n,r:7+i%2*4,d:i%2?-1:1}})}
+ let gt=performance.now();
+ (function walk(){requestAnimationFrame(walk);const now=performance.now(),dt=Math.min(.05,(now-gt)/1000);gt=now;
+  if(!J||!J.g||!run||PM||CUT||!S||S.ph!=4)return;const p=P.position;
+  for(const o of J.g){o.a+=dt*.45*o.d;const gx=o.x+Math.cos(o.a)*o.r,gz=o.z+Math.sin(o.a)*o.r,h=Math.atan2(-Math.sin(o.a)*o.d,Math.cos(o.a)*o.d);
+   o.m.position.set(gx,0,gz);o.m.rotation.y=h;const dx=p.x-gx,dz=p.z-gz,d=Math.hypot(dx,dz);
+   const sees=p.y<3&&(d<1.6||d<9&&Math.cos(Math.atan2(dx,dz)-h)>Math.cos(.5));
+   if(sees&&!J.seen&&now-J.born>3000){J.seen=true;J.t=Math.max(10,J.t-20);reportW(Math.min(5,3+streak));banner('SPOTTED!');notify('The alarm is up: 20 seconds lost')}}})();
  const RANKS=['Rookie','Runner','Wheelman','Crew Boss','Legend'];
  function rankUp(){let n=0;try{n=(+localStorage.getItem('hf_jobs_done')||0)+1;localStorage.setItem('hf_jobs_done',n)}catch(e){}
   const r=Math.min(4,n/3|0);if(n%3==0&&n<=12)setTimeout(()=>banner('NEW RANK: '+RANKS[r].toUpperCase()),2500);return 1+r*.2}
@@ -5381,6 +5406,11 @@ addEventListener('orientationchange',()=>setTimeout(()=>{dispatchEvent(new Event
  const lock=()=>{if(!matchMedia('(pointer:coarse)').matches)return;try{const r=document.documentElement;const go=()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(x){}};
    if(r.requestFullscreen&&!document.fullscreenElement)r.requestFullscreen().then(go).catch(()=>{});else go()}catch(x){}};
  addEventListener('click',lock,{capture:true})})();
+// ===== v19: tidy the phone screen =====
+setInterval(()=>{try{const b=document.body.classList;if(!b.contains('touchui')||!run||!S)return;
+ b.toggle('riding',!!S.drv);b.toggle('routed',!!S.wp);
+ const c=$('cm');if(c)c.classList.toggle('isprompt',/^\s*E\b/.test(c.textContent));
+ }catch(e){console.warn(e)}},200);
 // ======== 99-boot: start the game ========
 ensureUI();deviceInit();applyGfx();intro();loop();
 
