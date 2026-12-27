@@ -761,6 +761,33 @@ body.touchui #navp{top:calc(env(safe-area-inset-top,0px) + 8px)!important;max-wi
 body.touchui.routed #cmp{display:none!important}
 body.touchui #nt{top:calc(env(safe-area-inset-top,0px) + 62px)!important;bottom:auto!important;max-width:44vw}
 </style>
+<style id="glass">
+:root{--gl:linear-gradient(145deg,rgba(28,38,66,.55),rgba(8,11,22,.42));--ge:1px solid rgba(255,255,255,.14);--gs:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);--gold:#ffcf33;--cy:#35e0ff}
+.glass-x,#tp>*,#cmp,#tut,#cm:not(:empty),#navp,#jobbar,#nt>*,#tui .tray,.pmw .pml{background:var(--gl)!important;border:var(--ge)!important;box-shadow:var(--gs)!important;backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4);border-radius:16px!important}
+#tp{background:none!important;border:0!important;box-shadow:none!important}
+#tp>*{margin-bottom:6px!important;padding:8px 14px!important;border-right:3px solid var(--gold)!important}
+#cmp{border-radius:999px!important}
+#tut{border-top:2px solid var(--gold)!important}
+#nt>*{border-left:3px solid var(--cy)!important}
+#cm kbd,#tut kbd{background:var(--gold)!important;color:#111!important;border:0!important;border-radius:6px!important}
+#h .bar{height:11px!important;border:var(--ge)!important;border-radius:99px!important;background:rgba(10,14,28,.5)!important;box-shadow:var(--gs)!important;overflow:hidden!important;transform:none!important}
+#h .bar i{border-radius:99px!important;transform:none!important;box-shadow:0 0 10px currentColor!important;background-image:none!important}
+#h #hp i{background:linear-gradient(90deg,#14c98b,#7dffb0)!important;color:#2be39a55}
+#h #al i{background:linear-gradient(90deg,#ff3355,#ff8a5c)!important;color:#ff335555}
+#h #ar i{background:linear-gradient(90deg,#8fa8ff,#e6edff)!important;color:#8fa8ff55}
+#h #ab i{background:linear-gradient(90deg,#1aa8ff,#35e0ff)!important;color:#35e0ff55}
+#h #hu i{background:linear-gradient(90deg,#ff8a2a,#ffc061)!important;color:#ff8a2a55}
+#h #th i{background:linear-gradient(90deg,#2f8cff,#7fd4ff)!important;color:#2f8cff55}
+#h #jf i{background:linear-gradient(90deg,#e5a800,#ffe36b)!important;color:#ffcf3355}
+#h .bar::before,#h .bar::after{font-style:normal!important;letter-spacing:.14em!important;text-shadow:0 1px 3px #000!important}
+#mm{border:2px solid rgba(255,207,51,.55)!important;box-shadow:0 0 0 4px rgba(10,14,28,.45),0 10px 30px rgba(0,0,0,.45)!important}
+body.touchui #tui .tb{background:var(--gl)!important;border:var(--ge)!important;box-shadow:var(--gs)!important}
+body.touchui #tui .tb.t-fire{background:linear-gradient(145deg,rgba(255,70,95,.85),rgba(150,15,45,.7))!important}
+body.touchui #tui .tb:active{border-color:var(--gold)!important}
+#jobbar{border-bottom:2px solid var(--gold)!important}
+#jobcard{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:60;min-width:240px;text-align:center;color:#fff;font:600 14px system-ui,sans-serif;padding:18px 28px;border-radius:20px;border:var(--ge);border-top:3px solid var(--gold);background:var(--gl);box-shadow:var(--gs);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);pointer-events:none}
+#jobcard b{display:block;font-size:30px;color:var(--gold);margin:6px 0}
+</style>
 <script id="main" type="text/plain">
 const $=i=>document.getElementById(i),M=$('m'),Hd=$('h');
 const CH=[{n:'Ghost',c:0x4aa8ff,spd:9,hp:80,cd:4,d:'Fast and slippery'},{n:'Brute',c:0xff6b4a,spd:7,hp:150,cd:5,d:'Tanky, heavy pulse'},{n:'Hacker',c:0x7dff8a,spd:8,hp:100,cd:2.2,d:'Fast pulse recharge'}];
@@ -5327,9 +5354,9 @@ addEventListener('touchend',e=>{const m=$('m');if(!m||!(m.classList.contains('in
   const p=P.position,d=v=>Math.hypot(v.m.position.x-p.x,v.m.position.z-p.z);
   const spots=VH.filter(v=>v.m&&!['heli','plane','balloon','boat'].includes(v.ty)&&d(v)>90&&d(v)<260);
   if(!spots.length){notify('No job nearby. Try again from a city street.');return}
-  const q=spots[Math.random()*spots.length|0].m.position;
+  const q=spots[Math.random()*spots.length|0].m.position;let done=0;try{done=+localStorage.getItem('hf_jobs_done')||0}catch(e){}const big=done%3==2;bar.id='jobbar';
   J={step:0,t:180,home:{x:p.x,z:p.z},x:q.x,z:q.z,m:beam(q.x,q.z,0xffcf33),lx:p.x,lz:p.z,last:performance.now()};
-  wpSet(J.x,J.z);banner('GETAWAY JOB');J.g=guards(J.x,J.z,Math.min(4,2+(streak>>1)));J.born=performance.now();notify('Stay out of the red sight cones to earn a ghost bonus')}
+  wpSet(J.x,J.z);J.big=big;if(big){J.t=210;notify('BIG SCORE: more guards, triple pay')}banner(big?'THE BIG SCORE':'GETAWAY JOB');J.g=guards(J.x,J.z,big?5:Math.min(4,2+(streak>>1)));J.born=performance.now();notify('Stay out of the red sight cones to earn a ghost bonus')}
  addEventListener('keydown',e=>{if(e.code==='KeyJ'&&!e.repeat)toggle()});btn.onclick=toggle;
  setInterval(()=>{try{const live=run&&S&&S.ph==4;btn.style.display='none';btn.textContent=J?'QUIT JOB':'JOB';
   if(!J){bar.style.display='none';return}const now=performance.now(),dt=Math.min(.5,(now-J.last)/1000);J.last=now;
@@ -5341,9 +5368,9 @@ addEventListener('touchend',e=>{const m=$('m');if(!m||!(m.classList.contains('in
      const n=J.pts[J.i];J.x=n.x;J.z=n.z;J.m.position.set(n.x,30,n.z);wpSet(n.x,n.z)}
     bar.style.display='block';bar.textContent='Checkpoint '+(J.i+1)+' of '+J.pts.length+'  |  '+Math.round(dist)+' m  |  '+Math.ceil(J.t)+' s';return}
   if(J.step==0&&dist<6){if(!J.hold){J.hold=.001;reportW(Math.min(5,1+streak));notify('Cracking the safe. Stay in the light!')}J.hold+=dt}
-  if(dist<6&&(J.step==1||J.hold>=6)){if(J.step==0){J.step=1;J.x=J.home.x;J.z=J.home.z;W.remove(J.m);J.m.geometry.dispose();J.m.material.dispose();J.m=beam(J.x,J.z,0x44ff88);wpSet(J.x,J.z);reportW(Math.min(5,2+streak));banner('BAG SECURED. GET BACK!')}
-    else{const pay=Math.round((5000+streak*2500+Math.round(J.t)*20)*rankUp()*(J.seen?1:1.5));S.sc+=pay;streak++;best=Math.max(best,streak);try{localStorage.setItem('hf_job_best',best)}catch(e){}S.wl=0;end((J.seen?'Got away: +$':'Ghost getaway (bonus): +$')+pay.toLocaleString());banner('JOB DONE');return}}
-  bar.style.display='block';bar.textContent=(J.step?'Return to the green light':J.hold?'Cracking '+Math.min(100,Math.round(J.hold/6*100))+'%':'Crack the safe at the gold light')+'  |  '+Math.round(dist)+' m  |  '+Math.ceil(J.t)+' s  |  streak '+streak+' (best '+best+')'}catch(e){console.warn('job',e);end()}},200);
+  if(dist<6&&(J.step==1||J.hold>=crack())){if(J.step==0){J.step=1;J.x=J.home.x;J.z=J.home.z;W.remove(J.m);J.m.geometry.dispose();J.m.material.dispose();J.m=beam(J.x,J.z,0x44ff88);wpSet(J.x,J.z);reportW(Math.min(5,2+streak));banner('BAG SECURED. GET BACK!')}
+    else{const pay=Math.round((5000+streak*2500+Math.round(J.t)*20)*rankUp()*(J.seen?1:1.5)*(J.big?3:1));card(pay,J);S.sc+=pay;streak++;best=Math.max(best,streak);try{localStorage.setItem('hf_job_best',best)}catch(e){}S.wl=0;end((J.seen?'Got away: +$':'Ghost getaway (bonus): +$')+pay.toLocaleString());banner('JOB DONE');return}}
+  bar.style.display='block';bar.textContent=(J.step?'Return to the green light':J.hold?'Cracking '+Math.min(100,Math.round(J.hold/crack()*100))+'%':'Crack the safe at the gold light')+'  |  '+Math.round(dist)+' m  |  '+Math.ceil(J.t)+' s  |  streak '+streak+' (best '+best+')'}catch(e){console.warn('job',e);end()}},200);
  /* guards walk a circle round the safe; the red cone is what each one can see */
  function guards(x,z,n){const body=new THREE.MeshLambertMaterial({color:0x1d2a4a}),skin=new THREE.MeshLambertMaterial({color:0xc98f6b}),see=new THREE.MeshBasicMaterial({color:0xff3344,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide});
   return Array.from({length:n},(_,i)=>{const m=new THREE.Group(),add=(g,mat,y)=>{const o=new THREE.Mesh(g,mat);o.position.y=y;m.add(o);return o};
@@ -5357,6 +5384,8 @@ addEventListener('touchend',e=>{const m=$('m');if(!m||!(m.classList.contains('in
    o.m.position.set(gx,0,gz);o.m.rotation.y=h;const dx=p.x-gx,dz=p.z-gz,d=Math.hypot(dx,dz);
    const sees=p.y<3&&(d<1.6||d<9&&Math.cos(Math.atan2(dx,dz)-h)>Math.cos(.5));
    if(sees&&!J.seen&&now-J.born>3000){J.seen=true;J.t=Math.max(10,J.t-20);reportW(Math.min(5,3+streak));banner('SPOTTED!');notify('The alarm is up: 20 seconds lost')}}})();
+ function card(pay,j){const c=document.createElement('div');c.id='jobcard';c.innerHTML=(j.big?'BIG SCORE COMPLETE':'JOB COMPLETE')+'<b>+$'+pay.toLocaleString()+'</b>'+(j.seen?'Alarm raised':'Ghost getaway +50%')+' &middot; '+Math.round(j.t)+' s to spare';document.body.appendChild(c);setTimeout(()=>c.remove(),4500)}
+ function crack(){let n=0;try{n=+localStorage.getItem('hf_jobs_done')||0}catch(e){}return 6-Math.min(4,n/3|0)*.75}
  const RANKS=['Rookie','Runner','Wheelman','Crew Boss','Legend'];
  function rankUp(){let n=0;try{n=(+localStorage.getItem('hf_jobs_done')||0)+1;localStorage.setItem('hf_jobs_done',n)}catch(e){}
   const r=Math.min(4,n/3|0);if(n%3==0&&n<=12)setTimeout(()=>banner('NEW RANK: '+RANKS[r].toUpperCase()),2500);return 1+r*.2}
@@ -5411,6 +5440,16 @@ setInterval(()=>{try{const b=document.body.classList;if(!b.contains('touchui')||
  b.toggle('riding',!!S.drv);b.toggle('routed',!!S.wp);
  const c=$('cm');if(c)c.classList.toggle('isprompt',/^\s*E\b/.test(c.textContent));
  }catch(e){console.warn(e)}},200);
+// ===== v20: GPS =====
+(()=>{const roads=routeCalc;
+ const free=()=>{const p=P.position,d=S.drv;return p.y>3||(d&&['heli','plane','balloon','boat'].includes(d.ty))||(!d&&p.y<-.3)};
+ const inTown=(x,z)=>Math.abs(x)<=DS+4&&Math.abs(z)<=DS+4;
+ routeCalc=function(){const p=P.position,w=S.wp;if(!w){RTE.pts=[];return}const far=Math.hypot(w.x-p.x,w.z-p.z);
+  if(free()||far<45||!inTown(p.x,p.z)||!inTown(w.x,w.z)){RTE.pts=[[p.x,p.z],[w.x,w.z]];RTE.len=far;return}
+  roads();
+  /* drop a first corner that would send you backwards */
+  const q=RTE.pts;while(q.length>2&&(q[1][0]-p.x)*(q[2][0]-q[1][0])+(q[1][1]-p.z)*(q[2][1]-q[1][1])<0&&Math.hypot(q[1][0]-p.x,q[1][1]-p.z)<30)q.splice(1,1)};
+})();
 // ======== 99-boot: start the game ========
 ensureUI();deviceInit();applyGfx();intro();loop();
 
@@ -6306,6 +6345,12 @@ setInterval(slow,200);
 }catch(err){console.error('nav.js failed to start',err)}
 })();
 
+</script>
+<script type="text/plain" class="layer" data-n="gps-fix.js">
+ /* the next turn is the end of the piece of route you are closest to */
+ const leg=(P,pts)=>{let bi=0,bd=1e18;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((P.position.x-a[0])*dx+(P.position.z-a[1])*dz)/(dx*dx+dz*dz||1))),d=(a[0]+dx*t-P.position.x)**2+(a[1]+dz*t-P.position.z)**2;if(d<bd){bd=d;bi=i}}return bi+1};
+ nextPoint=function(P,w,R){const q=R&&R.pts;if(!q||q.length<2)return[w.x,w.z];let i=leg(P,q);while(i<q.length-1&&Math.hypot(q[i][0]-P.position.x,q[i][1]-P.position.z)<9)i++;return q[i]};
+ routeRemaining=function(P,w,R){const q=R&&R.pts;if(!q||q.length<2)return Math.hypot(w.x-P.position.x,w.z-P.position.z);let i=leg(P,q),r=Math.hypot(q[i][0]-P.position.x,q[i][1]-P.position.z);for(;i<q.length-1;i++)r+=Math.hypot(q[i+1][0]-q[i][0],q[i+1][1]-q[i][1]);return r};
 </script>
 <script>
 /* load the extra layers once the game code is running */
