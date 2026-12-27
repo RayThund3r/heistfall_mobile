@@ -748,7 +748,7 @@ body.touchui #tui .tray{position:fixed!important;left:50%!important;top:50%!impo
 #turn b{font-size:56px}
 @media (pointer:coarse) and (orientation:portrait){#turn{display:flex}}
 </style>
-<div id="turn"><i></i><b>ROTATE YOUR DEVICE</b><small>Heistfall is played in landscape</small></div>
+<div id="turn"><i></i><b>ROTATE YOUR DEVICE</b><small>Heistfall plays best in landscape.</small></div>
 <style id="v19">
 /* phones: pause and view sit in the top corner, left of the mini map */
 body.touchui #tui .tb.t-pause{left:auto!important;right:calc(env(safe-area-inset-right,0px) + 104px)!important;top:calc(env(safe-area-inset-top,0px) + 8px)!important;bottom:auto!important}
@@ -819,6 +819,18 @@ body.tedit #tui#tui .tb{outline:2px dashed #ffcf33;outline-offset:3px}
 #tc button,#tc select,#tcdone{padding:9px 12px;border-radius:10px;border:1px solid #ffffff2a;background:#ffffff14;color:#fff;font:inherit}
 #tc option{color:#000}
 #tcdone{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:210;background:#ffcf33;color:#111}
+</style>
+<style id="v28">
+#turn{background:#070b14!important}
+#turn i{position:relative;width:132px!important;height:78px!important;border:4px solid #d9dce4!important;border-radius:14px!important;box-shadow:none!important;animation:tn 2.2s ease-in-out infinite!important}
+#turn i::after{content:'';position:absolute;right:8px;top:24px;width:4px;height:24px;border-radius:3px;background:#8a8f9c}
+#turn b{font:800 19px system-ui,sans-serif!important;letter-spacing:.16em!important;margin-top:18px}
+#turn small{font:400 14px system-ui,sans-serif!important;letter-spacing:.04em;opacity:.65!important}
+#wound{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(150,0,12,.85))}
+#from{position:fixed;left:50%;top:50%;width:0;height:0;z-index:19;pointer-events:none;opacity:0}
+#from i{position:absolute;left:-26px;top:-118px;width:52px;height:10px;border-radius:50% 50% 0 0/100% 100% 0 0;background:#ff3045;box-shadow:0 0 14px #ff3045}
+body .ov.wasted,body #ov.wasted{animation:fadeout 3s forwards}
+@keyframes fadeout{from{background:rgba(0,0,0,.15)}to{background:rgba(0,0,0,.92)}}
 </style>
 <script id="main" type="text/plain">
 const $=i=>document.getElementById(i),M=$('m'),Hd=$('h');
@@ -1670,9 +1682,9 @@ if(nearCop&&S.wl>0&&!S.drv)S.bt=(S.bt||0)+dt;else S.bt=Math.max(0,(S.bt||0)-dt*1
 VH.filter(v=>v.rm).forEach(v=>W.remove(v.m));VH=VH.filter(v=>!v.rm);CP.filter(c=>c.rm).forEach(c=>W.remove(c.m));CP=CP.filter(c=>!c.rm);
 if(S.wl>0&&S.hid>14&&S.t-(S.lks||0)>12){S.wl--;S.hid=6;if(!S.hist)S.hist={car:0,foot:0};if(S.wl==0){if(S.drv)S.hist.car++;else S.hist.foot++;notify('Wanted level cleared')}else notify('The heat is dropping')}}
 function clearCops(){CP.forEach(c=>W.remove(c.m));CP=[];VH.filter(v=>v.ai=='cop'||v.ai=='block').forEach(v=>W.remove(v.m));VH=VH.filter(v=>v.ai!='cop'&&v.ai!='block')}
-function busted(){S.bst=true;S.ts=.4;showOv('busted','<b>BUSTED</b><small>You have the right to remain dramatic.</small>');P.A.rotation.z=2.7;P.B.rotation.z=-2.7;S.bend=performance.now()+3000}
+function busted(){S.bst=true;S.ts=.4;showOv('busted','<b>UNDER ARREST</b><small>Weapons seized. You will be held and fined.</small>');P.A.rotation.x=-.5;P.B.rotation.x=-.5;S.bend=performance.now()+3000}
 function bustedEnd(){S.bst=false;S.ts=1;hideOv();const pol=BD.find(b=>b.nm=='POLICE');S.jail=Math.max(15,S.wl*12);S.jt=S.jail;const fine=Math.min(S.sc,Math.round(150*S.jail/12));S.sc-=fine;S.wl=0;S.bt=0;clearCops();S.wo=[0,1];S.wi=0;S.mag=[0,0,0,0,0,0];S.res=[0,0,0,0,0,0];if(S.drv){S.drv=null;P.visible=true}P.A.rotation.z=0;P.B.rotation.z=0;P.position.set(pol?pol.cx:0,0,pol?pol.cz:0);notify('Weapons confiscated. Fine $'+fine+'. Sentence: '+S.jail+'s')}
-function wasted(){if(S.wst)return;S.wst=true;S.ts=.3;showOv('wasted','<b>WASTED</b>');$('c').style.filter='grayscale(1) contrast(1.15)';S.wend=performance.now()+3300;if(S.drv){const v=S.drv;S.drv=null;P.visible=true;v.v=0}ragP(0,5,0,.1);if(P.rg)P.rg.dead=true}
+function wasted(){if(S.wst)return;S.wst=true;S.ts=.3;showOv('wasted','<b>CRITICALLY WOUNDED</b><small>You are losing consciousness. Paramedics will take you to hospital; the bill is 10% of your cash.</small>');$('c').style.filter='grayscale(1) contrast(1.15)';S.wend=performance.now()+3300;if(S.drv){const v=S.drv;S.drv=null;P.visible=true;v.v=0}ragP(0,.6,0,.02);if(P.rg)P.rg.dead=true}
 function wastedEnd(){S.wst=false;S.ts=1;hideOv();const i=RG.indexOf(P);if(i>=0)RG.splice(i,1);P.rg=null;S.rgp=false;P.rotation.x=0;P.rotation.z=0;const h=BD.find(b=>b.nm=='HOSPITAL');S.hp=S.max;S.sc=Math.round(S.sc*.9);S.wl=0;S.bt=0;clearCops();P.position.set(h?h.cx:0,0,h?h.cz+13:20);P.userData.vy=0;S.am=12;notify('Patched up. Hospital bill: 10% of your cash')}
 // ---- NPC life
 const FAC=[{id:'council',n:'Citizens\u2019 Council',g:'Representative democracy: laws by vote',c:'#6aa0ff'},{id:'guild',n:'Merchant Guild',g:'Oligarchy: power follows wealth',c:'#ffcf33'},{id:'warden',n:'WARDEN Civic AI',g:'Technocracy: algorithmic rule',c:'#33ffee'},{id:'vipers',n:'Vipers',g:'Dictatorship: one boss, pay tribute',c:'#ff4a5e'},{id:'jackals',n:'Jackals',g:'Anarchist collective: no bosses',c:'#39d353'},{id:'rangers',n:'Forest Rangers',g:'Commune: consensus decisions',c:'#7ac96a'}];
@@ -2255,7 +2267,7 @@ else if(k==4){P.B.rotation.x=-2.5;P.B.rotation.z=-.3}
 else if(k==5){P.B.rotation.x=-1.2;P.B.rotation.z=-.5}
 else if(k==6)P.rotation.x=.75;
 else if(k==7){P.A.rotation.z=1.4;P.B.rotation.z=-1.4;P.A.rotation.x=-.5;P.B.rotation.x=-.5}
-else if(k==8){P.A.rotation.z=2.7;P.B.rotation.z=-2.7;P.position.y=Math.max(P.position.y,Math.abs(Math.sin(t*10))*.35)}
+else if(k==8){P.A.rotation.x=-.5;P.B.rotation.x=-.5;P.position.y=Math.max(P.position.y,Math.abs(Math.sin(t*10))*.35)}
 else if(k==9){P.L.rotation.x=-1.4;P.R.rotation.x=-1.4;P.scale.y*=.72}}
 function npcReact(n,dpl){if(!S.em||S.em.t<=0||dpl>14)return;const m=['wave','cheer','salute','clap','laugh','cheer','bow','cheer','cheer',null][S.em.n];if(m){n.rt=2.6;n.rk=m;n.att++}}
 function npcPose(n){const t=S.t,k=n.rk,m=n.m;if(k=='wave')m.B.rotation.z=-2.6+Math.sin(t*10)*.4;else if(k=='salute'){m.B.rotation.z=-2.4;m.B.rotation.x=-.3}else if(k=='clap'){m.A.rotation.x=-1.5;m.B.rotation.x=-1.5;m.A.rotation.z=.25+Math.abs(Math.sin(t*14))*.3;m.B.rotation.z=-.25-Math.abs(Math.sin(t*14))*.3}else if(k=='bow')m.rotation.x=.7;else if(k=='laugh'){m.position.y=Math.abs(Math.sin(t*12))*.1;m.rotation.x=-.2;m.A.rotation.z=.8;m.B.rotation.z=-.8}else{m.A.rotation.z=2.6;m.B.rotation.z=-2.6;m.position.y=Math.abs(Math.sin(t*9))*.15}}
@@ -5589,6 +5601,26 @@ setInterval(()=>{try{const b=document.body.classList;if(!b.contains('touchui')||
      const m=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:0xffcf33,transparent:true,opacity:.85}));m.scale.setScalar(R0);m.position.set(x,y,z);m.rotation.y=Math.atan2(fx,fz);W.add(m);ring={m}}
   }catch(e){console.warn('sea and air',e)}})();
  const _r=R.render;R.render=function(a,c){if(c!==cam||extra<.3)return _r.apply(this,arguments);const f=c.fov;c.fov=f+extra;c.updateProjectionMatrix();const out=_r.apply(this,arguments);c.fov=f;c.updateProjectionMatrix();return out}})();
+// ===== v28: danger you can see coming =====
+(()=>{const v=document.createElement('div');v.id='wound';const f=document.createElement('div');f.id='from';f.innerHTML='<i></i>';document.body.append(v,f);
+ let lastHit=-99,warnEnd=0,taken=0,win=0,beat=0,prev=performance.now(),flash=0,ang=0,shown=0;
+ const _h=hitP;hitP=function(a){const t=performance.now()/1000;
+  /* a calm moment followed by gunfire gives a shouted warning first (not for blasts, not at 3+ stars) */
+  if(a<1.5&&t-lastHit>12&&S.wl<3&&!S.drv&&t>warnEnd){warnEnd=t+2.8;banner(S.wl>0?'POLICE: DROP IT! LAST WARNING':'BACK OFF, OR ELSE');notify('Get to cover or get away');sfx(330,.25,'square',.09)}
+  if(t<warnEnd){lastHit=t;return}
+  if(t-win>1){win=t;taken=0}
+  const cap=S.max*.3,d=a>=25?a:Math.max(0,Math.min(a,cap-taken));taken+=d;lastHit=t;if(d<=0)return;flash=Math.min(1,flash+d/12);
+  let best=null,bd=40;for(const c of[...CP,...GG]){if(!c.m)continue;const q=Math.hypot(c.m.position.x-P.position.x,c.m.position.z-P.position.z);if(q<bd){bd=q;best=c}}
+  if(best){const w=best.m.position.clone().project(cam);ang=Math.atan2(w.x,w.z>1?-1:w.y);if(w.z>1)ang=Math.atan2(-w.x,-Math.max(.3,Math.abs(w.y)));shown=1}
+  return _h.call(this,d)};
+ (function step(){requestAnimationFrame(step);const now=performance.now(),dt=Math.min(.05,(now-prev)/1000);prev=now;
+  try{if(!run||!S||S.ph!=4||PM){v.style.opacity=0;f.style.opacity=0;return}const t=now/1000,h=Math.max(0,S.hp)/S.max;
+   flash=Math.max(0,flash-dt*1.5);shown=Math.max(0,shown-dt*1.2);
+   const low=h<.35?(.35-h)*2+Math.max(0,Math.sin(t*6))*.15:0;v.style.opacity=Math.min(.95,flash*.7+low);
+   f.style.opacity=shown;f.style.transform='rotate('+ang+'rad)';
+   if(h>0&&h<.3&&now-beat>850&&!S.wst){beat=now;sfx(55,.12,'sine',.2);setTimeout(()=>sfx(50,.1,'sine',.14),170)}
+   /* catch your breath: slow recovery up to 40% after 8 quiet seconds */
+   if(!S.wst&&!S.bst&&t-lastHit>8&&h>0&&h<.4)S.hp=Math.min(S.max*.4,S.hp+S.max*.02*dt)}catch(e){console.warn('danger',e)}})()})();
 // ======== 99-boot: start the game ========
 ensureUI();deviceInit();applyGfx();intro();loop();
 
