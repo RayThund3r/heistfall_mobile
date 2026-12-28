@@ -5942,6 +5942,29 @@ addEventListener('keydown',e=>{if(e.code==='Escape'&&S&&S.bm){S.bm=false;e.stopI
    c.rotation.z=rz+lean;c.updateMatrixWorld();camLast.copy(c.position)}catch(e){}
   out=_r.apply(this,arguments);c.position.copy(keep);c.rotation.z=rz;if(hid)P.visible=true;return out};
  setInterval(()=>{const nav=document.querySelector('.pmw .pml');if(nav&&!nav.querySelector('#ringbtn')){const b=document.createElement('button');b.id='ringbtn';b.textContent='Ring run on/off';b.onclick=e=>{e.stopPropagation();rings()};nav.prepend(b)}},600)})();
+// ===== v36: surface detail, contact shade, colour balance, far objects, self-tuning quality =====
+const HF_VPARS='varying vec3 vHfW;\n',HF_VERT='vec4 hfw=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nhfw=instanceMatrix*hfw;\n#endif\nvHfW=(modelMatrix*hfw).xyz;\n';
+const HF_FPARS='varying vec3 vHfW;\nfloat hfH(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}\nfloat hfN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(mix(hfH(i),hfH(i+vec3(1,0,0)),f.x),mix(hfH(i+vec3(0,1,0)),hfH(i+vec3(1,1,0)),f.x),f.y),mix(mix(hfH(i+vec3(0,0,1)),hfH(i+vec3(1,0,1)),f.x),mix(hfH(i+vec3(0,1,1)),hfH(i+vec3(1,1,1)),f.x),f.y),f.z);}\n';
+/* grain fades with distance so far surfaces do not shimmer */
+const HF_COLOR='{float hd=1.0-smoothstep(25.0,90.0,distance(vHfW,cameraPosition));float g=hfN(vHfW*2.3)*0.6+hfN(vHfW*9.0)*0.4;diffuseColor.rgb*=1.0+(g-0.5)*0.22*hd+(hfN(vHfW*0.11)-0.5)*0.12;if(vHfW.y>0.25)diffuseColor.rgb*=mix(0.78,1.0,smoothstep(0.25,3.2,vHfW.y));}\n';
+const HF_GRADE='{vec3 c=gl_FragColor.rgb;float l=dot(c,vec3(0.299,0.587,0.114));c=mix(vec3(l),c,1.1);c=pow(max(c,0.0),vec3(0.94));gl_FragColor.rgb=c;}\n';
+(()=>{let on=true;try{on=localStorage.getItem('hf_gfx36')!=='0'}catch(e){}const done=new Set();let broken=false;
+ const patch=sh=>{if(!sh.vertexShader.includes('#include <project_vertex>')||!sh.fragmentShader.includes('#include <color_fragment>'))return;
+  sh.vertexShader=HF_VPARS+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n'+HF_VERT);
+  sh.fragmentShader=HF_FPARS+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+HF_COLOR).replace('#include <dithering_fragment>','#include <dithering_fragment>\n'+HF_GRADE)};
+ function set(m,use){m.onBeforeCompile=use?patch:m._hfOld;m.customProgramCacheKey=()=>use?'hf36':'hf0';m.needsUpdate=true}
+ function scan(){if(!on||broken)return;sc.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material)){if(!m||done.has(m)||m.transparent||!(m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshStandardMaterial)||Object.prototype.hasOwnProperty.call(m,'onBeforeCompile'))continue;
+   done.add(m);m._hfOld=m.onBeforeCompile;if(m.map){m.map.anisotropy=4;m.map.needsUpdate=true}set(m,true)}})}
+ const all=use=>done.forEach(m=>set(m,use));
+ /* if this graphics chip rejects the shader, put everything back at once */
+ const err=console.error;console.error=function(){try{if(!broken&&on&&/WebGLProgram|shader/i.test(String(arguments[0]))){broken=true;all(false)}}catch(e){}return err.apply(this,arguments)};
+ function toggle(){on=!on;try{localStorage.setItem('hf_gfx36',on?'1':'0')}catch(e){}if(on&&!broken){all(true);scan()}else all(false);notify('Visual detail '+(on?'ON':'OFF'))}
+ let frames=0,t0=performance.now(),pr=0;(function count(){requestAnimationFrame(count);frames++})();
+ setInterval(()=>{try{const now=performance.now(),fps=frames*1000/(now-t0);frames=0;t0=now;if(!run||!S||PM||document.hidden)return;scan();
+   const max=Math.min(devicePixelRatio||1,1.25);if(!pr)pr=Math.min(1,max);const was=pr;
+   if(fps<26)pr=Math.max(.75,pr-.08);else if(fps>52)pr=Math.min(max,pr+.05);if(Math.abs(pr-was)>.01){R.setPixelRatio(pr);R.setSize(innerWidth,innerHeight)}
+   window.hfFar=fps<26?.75:fps>50?1.35:1}catch(e){console.warn('gfx',e)}},2500);
+ setInterval(()=>{const nav=document.querySelector('.pmw .pml');if(nav&&!nav.querySelector('#gfxbtn')){const b=document.createElement('button');b.id='gfxbtn';b.textContent='Visual detail on/off';b.onclick=e=>{e.stopPropagation();toggle()};nav.prepend(b)}},600)})();
 // ======== 99-boot: start the game ========
 ensureUI();deviceInit();applyGfx();intro();loop();
 
@@ -5966,7 +5989,7 @@ try{Object.assign(CFG,{autoQ:false,gfx:2,resScale:1,draw:.75,part:.4,maxLights:3
  function pass(){sc.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh)return;const hid=o.userData.farHid;if(!hid&&o.layers.mask!==1)return;
    let hide=false;const g=o.geometry;if(on&&g){if(!g.boundingSphere)g.computeBoundingSphere();const m=o.matrixWorld.elements;
     const r=g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis();
-    if(r<3){v.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);const d=v.distanceTo(cam.position);const lim=r<.6?70:r<1.5?140:240;hide=d>(hid?lim*.9:lim)}}
+    if(r<3){v.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);const d=v.distanceTo(cam.position);const lim=(r<.6?70:r<1.5?140:240)*(window.hfFar||1);hide=d>(hid?lim*.9:lim)}}
    if(hide!==!!hid){o.userData.farHid=hide;o.layers.set(hide?31:0)}})}
  setInterval(()=>{try{if(run)pass()}catch(e){console.warn('far skip',e)}},700);
  addEventListener('keydown',e=>{if(e.code==='F7'&&!e.repeat){e.preventDefault();on=!on;try{pass();notify(on?'Far-object skip ON':'Far-object skip OFF')}catch(x){}}})})();
