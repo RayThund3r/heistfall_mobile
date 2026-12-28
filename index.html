@@ -939,6 +939,10 @@ body.atlas #tui,body.atlas #cmp2,body.atlas #h,body.atlas #mtut,body.atlas #navp
 body.nowx #tp .wxc{display:none!important}
 body.nohint #tp .obj:has(kbd){display:none!important}
 </style>
+<style id="v35">
+#hu,#th{display:none!important}
+body:not(.aiming) #xh{visibility:hidden!important}
+</style>
 <script id="main" type="text/plain">
 const $=i=>document.getElementById(i),M=$('m'),Hd=$('h');
 const CH=[{n:'Ghost',c:0x4aa8ff,spd:9,hp:80,cd:4,d:'Fast and slippery'},{n:'Brute',c:0xff6b4a,spd:7,hp:150,cd:5,d:'Tanky, heavy pulse'},{n:'Hacker',c:0x7dff8a,spd:8,hp:100,cd:2.2,d:'Fast pulse recharge'}];
@@ -1834,7 +1838,7 @@ VH.filter(v=>v.ai=='fire').forEach(v=>{const f=FIRES.filter(q=>q.t>0).sort((a,b)
 const body=NP.find(n=>n.dead&&n.rgdone&&!n.taken);if(body&&!VH.some(v=>v.ai=='medic')&&S.am2<=0){S.am2=40;const h=BD.find(b=>b.nm=='HOSPITAL');mkV(h?h.cx:0,h?h.cz+15:0,0,'amb',0xf4f4f4,'medic')}
 VH.filter(v=>v.ai=='medic').forEach(v=>{const b=NP.find(n=>n.dead&&n.rgdone&&!n.taken);if(!b){v.rm=1;return}const d=driveAI(v,b.m.position.x,b.m.position.z,24,dt,5);if(d<6){b.taken=1;b.gone=1;notify('Paramedics took the body away')}})}
 function disaster(k){k=k||(Math.random()<.5?'quake':'fire');if(k=='quake'){S.eq=14;notify('EARTHQUAKE! Hold on!')}else{const x=-240+Math.random()*60,z=-200+Math.random()*200;FIRES.push({x,z,r:5,t:60,spread:1});FIRES.push({x:x+8,z:z+6,r:4,t:50,spread:1});notify('WILDFIRE in the forest!')}}
-function disU(dt){S.dz=(S.dz===undefined?240:S.dz)-dt;if(S.dz<=0){S.dz=300+Math.random()*300;disaster()}if(S.eq>0){S.eq-=dt;S.shk=Math.max(S.shk||0,.35);if(Math.random()<dt*2)NP.forEach(n=>{if(!n.in&&!n.dead&&!n.rg&&Math.random()<.04)rag(n,n.m,(Math.random()-.5)*4,3,(Math.random()-.5)*4,false)});if(!S.rgp&&!S.drv&&Math.random()<dt*.25)ragP((Math.random()-.5)*4,3,(Math.random()-.5)*4,1.2)}}
+function disU(dt){S.dz=(S.dz===undefined?1500:S.dz)-dt;if(S.dz<=0){S.dz=1800+Math.random()*1200;disaster()}if(S.eq>0){S.eq-=dt;S.shk=Math.max(S.shk||0,.35);if(Math.random()<dt*2)NP.forEach(n=>{if(!n.in&&!n.dead&&!n.rg&&Math.random()<.04)rag(n,n.m,(Math.random()-.5)*4,3,(Math.random()-.5)*4,false)});if(!S.rgp&&!S.drv&&Math.random()<dt*.25)ragP((Math.random()-.5)*4,3,(Math.random()-.5)*4,1.2)}}
 const JT={courier:['Package run','Deliver a sealed crate across town. No questions.'],taxi:['Taxi fare','A passenger needs a ride between two locations.'],hit:['Clean up the streets','The Council wants a gang crew gone, quietly.'],safari:['Wildlife survey','Rangers need photos of five animals for the census.'],dive:['Salvage dive','Recover six chests from the sunken wreck.'],hunt:['Pest control','Wild game is wrecking the farms. Thin them out.']},JR={courier:300,taxi:250,hit:500,safari:400,dive:600,hunt:450};
 function genJobs(){return Object.keys(JT).sort(()=>Math.random()-.5).slice(0,4).map(k=>({t:k,title:JT[k][0],brief:JT[k][1],reward:JR[k]+Math.round(Math.random()*100)}))}
 function dailyTick(){if(!S.px)return;S.jobs=genJobs();for(const k in S.px)S.px[k]=Math.max(.6,Math.min(1.6,S.px[k]*(1+(Math.random()-.5)*.25)));NP.forEach(n=>{if(n.att>0)n.att--;else if(n.att<0)n.att++;n.gift=0});S.cdy=1}
@@ -1931,7 +1935,7 @@ if(S.jt>0){S.lock=true;S.jt-=rt;S.line='IN CUSTODY: '+Math.ceil(S.jt)+'s remaini
 S.as-=rt;if(S.as<=0){S.as=60;saveGame(true)}
 if(S.rl>0){S.rl-=dt;if(S.rl<=0){const w=WP[S.rt],tk=Math.min(w.mag-S.mag[S.rt],S.res[S.rt]);S.mag[S.rt]+=tk;S.res[S.rt]-=tk}}if(keys.KeyR)reload();
 tod(dt);ftU(rt);eaU(dt);for(const k in S.own)S.own[k].till+=BIZ[k].inc*(dt/CFG.day)*(1-[.05,.1,.2][S.pol.tax]);
-const mp=keys.KeyM||gb(8);if(mp&&!S.mh)S.bm=!S.bm;S.mh=mp;if(keys.KeyU&&!S.uh)S.fpv=!S.fpv;S.uh=keys.KeyU;S.fp=!!S.fpv;
+const mp=keys.KeyM||gb(8);if(mp&&!S.mh)S.bm=!S.bm;S.mh=mp;if(keys.KeyU&&!S.uh)camCycle(1);S.uh=keys.KeyU;S.fp=!!S.fpv;
 if(!S.dg&&!S.menu&&!S.emw)for(let i=0;i<10;i++)if(keys['Digit'+((i+1)%10)]&&S.wo.includes(i)&&S.wi!=i){S.wi=i;S.sk=.2}
 if(MH&&!S.drv&&!S.dg&&!S.menu&&!S.rgp&&!S.ea&&!S.lock&&(WP[S.wi].auto||!S.mh2))fire();S.mh2=MH;
 if(S.dr>0){S.dr-=dt;yaw+=Math.sin(S.t*1.7)*dt*.5}
@@ -5477,16 +5481,6 @@ const _hurt9=hurt;hurt=function(t,d){if(t&&t.k=='x'){axHurt(t.o,d);return}return
 CHEATS.push(['visitors','Summon a Lumen Concord ship',()=>axConcordVisit()],['invasion','Start a Vrax raid',()=>axRaid()],['xenobureau','Take an alien hunting contract',()=>axContract()]);
 const _vf21=vehFree;vehFree=function(dt){_vf21(dt);axUpdate(dt)};
 
-// ===== camera views (F8) =====
-const CVN=[['Standard','Chase'],['First person','Hood'],['Shoulder','Far chase'],['High angle','Top-down'],['Orbit','Orbit']];
-function camCycle(){S.cv=((S.cv||0)+1)%5;S.fpv=(S.cv==1&&!S.drv);notify('Camera: '+CVN[S.cv][S.drv?1:0])}
-function camViewApply(c){const v=S.cv||0;if(!v||S.int)return;const d=S.drv,p=d?d.m.position:P.position,h=d?d.h:null,fx=h!=null?Math.sin(h):-Math.sin(yaw),fz=h!=null?Math.cos(h):-Math.cos(yaw),ey=d?(d.ty=='heli'||d.ty=='plane'||d.ty=='balloon'?p.y:0):p.y;
-if(v==1){if(d){c.position.set(p.x+fx*(d.rad||1.9)*.5,ey+1.25,p.z+fz*(d.rad||1.9)*.5);c.lookAt(p.x+fx*30,ey+1.1,p.z+fz*30)}return}
-if(v==2){const k=d?13:3.2,up=d?5.5:1.9,side=d?0:.95,rx=fz,rz=-fx;c.position.set(p.x-fx*k+rx*side,ey+up,p.z-fz*k+rz*side);c.lookAt(p.x+fx*9,ey+(d?1.2:1.6),p.z+fz*9)}
-else if(v==3){if(d){c.position.set(p.x,ey+55,p.z+.01);c.lookAt(p.x,ey,p.z)}else{c.position.set(p.x-fx*13,ey+10,p.z-fz*13);c.lookAt(p.x,ey+1.3,p.z)}}
-else if(v==4){const a=S.t*.18,r=d?16:10;c.position.set(p.x+Math.sin(a)*r,ey+(d?5:4.5),p.z+Math.cos(a)*r);c.lookAt(p.x,ey+(d?1.2:1.5),p.z)}}
-addEventListener('keydown',e=>{if(e.code==='F8'&&!e.repeat&&run){e.preventDefault();camCycle()}});
-const _rCam=R.render;R.render=function(a,c){if(c===cam)try{camViewApply(c);c.updateMatrixWorld()}catch(x){}return _rCam.apply(this,arguments)};
 // ===== v8 fixes =====
 if(typeof lodHuman==='undefined')var lodHuman=function(){};
 /* phones and tablets get their own light settings (runs after the desktop preset) */
@@ -5704,7 +5698,7 @@ setInterval(()=>{try{const b=document.body.classList;if(!b.contains('touchui')||
    if(ring){const p=ring.m.position,dx=p.x-q.x,dz=p.z-q.z,dist=Math.hypot(dx,dz);ring.m.rotation.z+=dt;
      if(Math.hypot(dx,dz,(p.y-q.y)*(sea?0:1))<R0){chain++;const pay=100*Math.min(10,chain);S.sc+=pay;notify('Ring '+chain+': +$'+pay);sfx(880+chain*40,.12,'sine',.1);drop()}
      else if(dist>170||dist>40&&sp>4&&(dx*fx+dz*fz)<-.3*dist){chain=0;drop()}}
-   else if(sp>7&&(sea||q.y>12)){const side=(Math.random()-.5)*36,far=sea?70:110,x=q.x+fx*far+fz*side,z=q.z+fz*far-fx*side,y=sea?q.y+2:Math.max(14,q.y+j()*14);
+   else if(window.hfRings&&sp>7&&(sea||q.y>12)){const side=(Math.random()-.5)*36,far=sea?70:110,x=q.x+fx*far+fz*side,z=q.z+fz*far-fx*side,y=sea?q.y+2:Math.max(14,q.y+j()*14);
      const m=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:0xffcf33,transparent:true,opacity:.85}));m.scale.setScalar(R0);m.position.set(x,y,z);m.rotation.y=Math.atan2(fx,fz);W.add(m);ring={m}}
   }catch(e){console.warn('sea and air',e)}})();
  const _r=R.render;R.render=function(a,c){if(c!==cam||extra<.3)return _r.apply(this,arguments);const f=c.fov;c.fov=f+extra;c.updateProjectionMatrix();const out=_r.apply(this,arguments);c.fov=f;c.updateProjectionMatrix();return out}})();
@@ -5905,6 +5899,49 @@ var _foam;function hfFoam(){if(_foam)return _foam;const c=document.createElement
    else if(n++%3==0)mini_()}catch(e){console.warn('atlas',e)}})()})();
 // ===== v34: Esc closes the map =====
 addEventListener('keydown',e=>{if(e.code==='Escape'&&S&&S.bm){S.bm=false;e.stopImmediatePropagation();e.preventDefault()}},true);
+// ===== v35: calmer world, smarter people, better camera, getting in and out =====
+(()=>{const now=()=>performance.now()/1000;let input=now(),prov=-99,am=null,wi=null,prev=performance.now();
+ for(const n of['keydown','pointerdown','touchstart','mousedown'])addEventListener(n,()=>input=now(),{capture:true,passive:true});
+ /* standing around is safe: nobody hurts or arrests you unless you gave them a reason */
+ const _h=hurt;hurt=function(){prov=now();return _h.apply(this,arguments)};
+ const _p=hitP;hitP=function(a){const t=now(),quiet=S.wl==0&&t-prov>25,idle=t-input>6&&S.wl<3;if(a<25&&(quiet||idle))return;return _p.apply(this,arguments)};
+ const _b=busted;busted=function(){if(S.wl==0||now()-input>10&&S.wl<3)return;return _b.apply(this,arguments)};
+ addEventListener('keydown',e=>{if(e.repeat||!run)return;if(e.code==='F8'){e.preventDefault();camCycle(1)}else if(e.code==='KeyO')rings()});
+ const rings=()=>{window.hfRings=!window.hfRings;notify(window.hfRings?'Ring run ON: fly or sail through the gold rings':'Ring run off')};
+ /* getting in and out: a short stand-in moves between the door and the seat */
+ let was=null,foot=new THREE.Vector3(),ghost=null,tr=0,dir=1,A=new THREE.Vector3(),B=new THREE.Vector3(),camFrom=new THREE.Vector3(),camLast=new THREE.Vector3(),blend=0;
+ function swap(v,entering){if(ghost)W.remove(ghost);try{ghost=P.clone(true)}catch(e){ghost=null;return}ghost.visible=true;W.add(ghost);tr=1;dir=entering?1:-1;A.copy(entering?foot:v.m.position);B.copy(entering?v.m.position:P.position);camFrom.copy(camLast);blend=1}
+ let talk=0,lean=0,dip=0,bob=0,py=0,vy=0,hd=0,n=0;
+ (function step(){requestAnimationFrame(step);const t=performance.now(),dt=Math.min(.05,(t-prev)/1000)||.016;prev=t;
+  try{if(!run||!S||S.ph!=4||PM||CUT)return;S.hun=S.thi=100;
+   if(wi===S.wi&&am!==null&&S.am<am){prov=now();tr=0}am=S.am;wi=S.wi;
+   document.body.classList.toggle('aiming',S.wi>1&&!!(RMB||MH||now()-prov<1.2));
+   const d=S.drv;if(d!==was){if(d)swap(d,true);else if(was)swap(was,false);was=d}if(!d)foot.copy(P.position);
+   if(ghost){tr-=dt/.5;const k=1-Math.max(0,tr),e=k*k*(3-2*k);ghost.position.lerpVectors(A,B,e);ghost.rotation.y=Math.atan2(B.x-A.x,B.z-A.z);ghost.scale.set(1,dir>0?1-.45*e:.55+.45*e,1);if(tr<=0){W.remove(ghost);ghost=null}}
+   /* vehicles a little bigger beside a person */
+   if(++n%40==0)for(const v of VH){if(v._sz||!v.m||['heli','plane','balloon','boat','jet','horse','bike','moto'].includes(v.ty))continue;v._sz=1;v.m.scale.multiplyScalar(v.ty=='bus'||v.ty=='truck'?1.08:1.16)}
+   /* people give you room, look at you, and now and then say something */
+   if(!d)for(const o of NP){if(o.dead||o.rg||o.fl>0||o.hp>=900)continue;const q=o.m.position,dx=q.x-P.position.x,dz=q.z-P.position.z,r=Math.hypot(dx,dz);if(r>4)continue;
+     if(r<1.3&&r>.05){q.x+=dx/r*dt*2.5;q.z+=dz/r*dt*2.5}o.m.rotation.y=Math.atan2(-dx,-dz);
+     if(t-talk>30000&&r<2.2){talk=t;notify((o.n||'Passer-by')+': '+['Excuse me.','Evening.','You all right there?','Mind the road.','Nice jacket.'][Math.random()*5|0])}}
+  }catch(e){console.warn('v35',e)}})();
+ /* camera: stays out of walls, never sits inside you, and answers to movement */
+ const inside=(x,y,z)=>{for(const b of BD){const r=(b.hs||9)+.6;if(y<(b.h||14)&&Math.abs(x-b.cx)<r&&Math.abs(z-b.cz)<r)return b}return null};
+ const clip=(c,head)=>{if(S.int||inside(head.x,head.y,head.z))return;const to=c.position.clone(),N=24;for(let i=1;i<=N;i++){const k=i/N;if(inside(head.x+(to.x-head.x)*k,head.y+(to.y-head.y)*k,head.z+(to.z-head.z)*k)){c.position.lerpVectors(head,to,Math.max(0,(i-1.5)/N));break}}};
+ const _ca=camApply,eye=new THREE.Vector3();camApply=function(){_ca.apply(this,arguments);try{const p=S.drv?S.drv.m.position:P.position;eye.set(p.x,p.y+1.6,p.z);clip(cam,eye)}catch(e){}};
+ const keep=new THREE.Vector3(),head=new THREE.Vector3();const _r=R.render;
+ R.render=function(a,c){if(c!==cam||!run||!S||S.ph!=4||PM||CUT)return _r.apply(this,arguments);let hid=false,out;const rz=c.rotation.z;keep.copy(c.position);
+  try{const d=S.drv,p=d?d.m.position:P.position,dt=.016;head.set(p.x,p.y+(d?1.6:1.55),p.z);
+   const dy=(p.y-py)/dt;if(vy<-6&&dy>-1&&!d)dip=Math.min(.45,-vy*.03);vy=dy;py=p.y;dip*=.86;
+   const run_=!d&&(keys.ShiftLeft||keys.ShiftRight)&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD);bob+=run_?.19:0;
+   let turn=0;if(d){turn=Math.atan2(Math.sin(d.m.rotation.y-hd),Math.cos(d.m.rotation.y-hd));hd=d.m.rotation.y}lean+=(Math.max(-.07,Math.min(.07,turn*Math.min(30,Math.abs(d&&d.v||0))*.12))-lean)*.08;
+   c.position.y+=(run_?Math.sin(bob)*.05:0)-dip;
+   if(blend>0){blend-=dt/.45;c.position.lerp(camFrom,Math.max(0,blend)*Math.max(0,blend))}
+   clip(c,head);
+   if(!d&&!S.fpv&&c.position.distanceTo(head)<1.3&&P.visible){P.visible=false;hid=true}
+   c.rotation.z=rz+lean;c.updateMatrixWorld();camLast.copy(c.position)}catch(e){}
+  out=_r.apply(this,arguments);c.position.copy(keep);c.rotation.z=rz;if(hid)P.visible=true;return out};
+ setInterval(()=>{const nav=document.querySelector('.pmw .pml');if(nav&&!nav.querySelector('#ringbtn')){const b=document.createElement('button');b.id='ringbtn';b.textContent='Ring run on/off';b.onclick=e=>{e.stopPropagation();rings()};nav.prepend(b)}},600)})();
 // ======== 99-boot: start the game ========
 ensureUI();deviceInit();applyGfx();intro();loop();
 
