@@ -934,6 +934,11 @@ body.touchui #mm2{pointer-events:none}
 #atlas footer button{padding:6px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1)}
 body.atlas #tui,body.atlas #cmp2,body.atlas #h,body.atlas #mtut,body.atlas #navp,body.atlas #jobbar,body.atlas #rchip,body.atlas #mapx,body.atlas #xh,body.atlas #wpi,body.atlas #hl{display:none!important}
 </style>
+<style id="v34">
+/* hidden by rule, so a redrawn panel never flashes */
+body.nowx #tp .wxc{display:none!important}
+body.nohint #tp .obj:has(kbd){display:none!important}
+</style>
 <script id="main" type="text/plain">
 const $=i=>document.getElementById(i),M=$('m'),Hd=$('h');
 const CH=[{n:'Ghost',c:0x4aa8ff,spd:9,hp:80,cd:4,d:'Fast and slippery'},{n:'Brute',c:0xff6b4a,spd:7,hp:150,cd:5,d:'Tanky, heavy pulse'},{n:'Hacker',c:0x7dff8a,spd:8,hp:100,cd:2.2,d:'Fast pulse recharge'}];
@@ -1601,7 +1606,7 @@ function notify(t){const c=/ALARM|WASTED|BUSTED|down|Poach|damage|wreck|fail|Hit
 function openPause(){if(!run||PM||PH||WI||S.over)return;PM=true;paused=true;PTAB='main';document.exitPointerLock&&document.exitPointerLock();$('pm').style.display='block';renderPause()}
 function closePause(){PM=false;RB=null;paused=false;$('pm').style.display='none';$('c').requestPointerLock&&$('c').requestPointerLock()}
 function escKey(){if(performance.now()-(S&&S.pmT||0)<250)return;if(PM)closePause();else if(PH)togPh();else openPause()}
-document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&run&&!paused&&!PH&&S&&!S.over&&!S.wst&&!S.ea){S.pmT=performance.now();openPause()}});
+document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&run&&!paused&&!PH&&S&&!S.bm&&!S.over&&!S.wst&&!S.ea){S.pmT=performance.now();openPause()}});
 function quitToMenu(){if(S&&S.ph==4)saveGame(true);PM=false;RB=null;paused=false;$('pm').style.display='none';$('c').style.filter='';home()}
 function pmBody(t){const k=a=>'<kbd>'+klab(bound(a))+'</kbd>';
 if(t=='main')return '<h2>PAUSED</h2><p>'+(S&&S.ph==4?'Cash <b>$'+S.sc+'</b> · '+WN[S.wz]+' · Day '+((S.day||0)+1)+' · '+SEAS[seasonOf()]+' · Heat '+S.wl+'★':'Arena run in progress')+'</p><p class="dim">Use the menu on the left. Your district progress autosaves every minute and when you sleep at home.</p>';
@@ -5891,13 +5896,15 @@ var _foam;function hfFoam(){if(_foam)return _foam;const c=document.createElement
  for(const t of['mousedown','mouseup','touchstart','touchend','touchmove'])big.addEventListener(t,e=>e.stopPropagation());
  small.addEventListener('click',()=>{if(S)S.bm=true});
  /* the old canvas is no longer drawn; it only marks where the mini map sits */
- mini=function(){const m=q('mm');if(m)m.className=S.bm?'mm big':'mm'};
- (function loop(){requestAnimationFrame(loop);try{const live=typeof run!=='undefined'&&run&&S&&S.ph==4&&!PM&&!CUT;
+ mini=function(){const m=q('mm');if(m){m.style.display='block';m.className=S.bm?'mm big':'mm'}};
+ (function loop(){requestAnimationFrame(loop);try{const live=typeof run!=='undefined'&&run&&S&&S.ph==4&&!PM&&!CUT;if(live&&q('mm').style.display!=='block')mini();
    if(!live){small.style.display='none';if(open){open=false;big.classList.remove('on');document.body.classList.remove('atlas')}return}
    if(built!==BD.length){base=build();built=BD.length}
    if(!!S.bm!==open){open=!!S.bm;big.classList.toggle('on',open);document.body.classList.toggle('atlas',open);pts.clear();if(open){try{document.exitPointerLock()}catch(e){}cv.width=Math.round(innerWidth*Math.min(2,devicePixelRatio||1));cv.height=Math.round(innerHeight*Math.min(2,devicePixelRatio||1));view={x:P.position.x,z:P.position.z,s:fit()*1.5}}}
    if(open){small.style.display='none';if(n++%2==0){draw();q('atwhere').textContent=district()+(S.wp?'  \u00b7  '+Math.round(Math.hypot(S.wp.x-P.position.x,S.wp.z-P.position.z))+' m to pin':'  \u00b7  tap to set a route')}}
    else if(n++%3==0)mini_()}catch(e){console.warn('atlas',e)}})()})();
+// ===== v34: Esc closes the map =====
+addEventListener('keydown',e=>{if(e.code==='Escape'&&S&&S.bm){S.bm=false;e.stopImmediatePropagation();e.preventDefault()}},true);
 // ======== 99-boot: start the game ========
 ensureUI();deviceInit();applyGfx();intro();loop();
 
