@@ -980,7 +980,7 @@ const HF_SKY='precision highp float;uniform vec3 sun;uniform float day,t;varying
 const HF_MOTE_V='uniform float t,day;uniform vec3 at;varying float a;void main(){vec3 p=position;p.x=mod(p.x+sin(t*0.3+p.z)*1.5+t*0.4-at.x+30.0,60.0)-30.0+at.x;p.z=mod(p.z+cos(t*0.25+p.x)*1.5-at.z+30.0,60.0)-30.0+at.z;p.y=p.y+sin(t*0.6+p.x)*0.6+0.4;a=mix(0.55+0.45*sin(t*3.0+position.x*7.0),0.3,day);vec4 m=modelViewMatrix*vec4(p,1.0);gl_PointSize=clamp(mix(90.0,34.0,day)/-m.z,1.0,7.0);gl_Position=projectionMatrix*m;}';
 const HF_MOTE_F='uniform float day;varying float a;void main(){float r=length(gl_PointCoord-0.5)*2.0;if(r>1.0)discard;gl_FragColor=vec4(mix(vec3(0.75,1.0,0.35),vec3(1.0,0.96,0.85),day),(1.0-r)*a);}';
 /* emboss stands in for a normal map, gloss for a roughness map, a backlight for light through leaves and skin */
-const HF_BUMP='{float hd=1.0-smoothstep(18.0,55.0,distance(vHfW,cameraPosition));if(hd>0.0){float a=hfN(vHfL*7.0),b=hfN((vHfL+hfSun*0.07)*7.0);diffuseColor.rgb*=1.0+(a-b)*0.55*hd*hfDay;}}\n';
+const HF_BUMP='{float hd=1.0-smoothstep(18.0,55.0,distance(vHfW,cameraPosition));if(hd>0.0){float a=hfN(vHfL*7.0),b=hfN((vHfL+hfSun*0.07)*7.0);diffuseColor.rgb*=1.0+(a-b)*0.16*hd*hfDay*(1.0-step(0.6,abs(normalize(cross(dFdx(vHfL),dFdy(vHfL))).y)));}}\n';
 const HF_LIGHT='{vec3 n=normalize(cross(dFdx(vHfW),dFdy(vHfW)));vec3 v=normalize(cameraPosition-vHfW);if(dot(n,v)<0.0)n=-n;vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b));float blue=step(c.r*1.25,c.b);float dark=1.0-step(0.3,mx);float gloss=mix(mix(8.0,40.0,dark),90.0,blue);float k=mix(mix(0.04,0.22,dark),0.6,blue);'
 +'float sp=pow(max(dot(reflect(-v,n),hfSun),0.0),gloss)*k;float fr=pow(1.0-max(dot(n,v),0.0),4.0)*(0.06+0.3*blue);gl_FragColor.rgb+=vec3(1.0,0.9,0.72)*sp*hfDay+vec3(0.55,0.7,0.95)*fr*(0.25+0.75*hfDay);'
 +'float leaf=step(max(c.r,c.b)*1.15,c.g);gl_FragColor.rgb+=c*vec3(1.1,1.0,0.5)*leaf*pow(max(dot(-v,hfSun),0.0),3.0)*0.55*hfDay;'
@@ -1067,7 +1067,7 @@ const HF_RESORTS=[['PALM COVE RESORT',-628,-245],['SUNBIRD LODGE',632,-250]];
  function country(){const fields={},trunks=[],crowns=[],pines=[];let n=0;
   for(let x=-660;x<=660;x+=34)for(let z=-640;z<=95;z+=34){const v=hfRnd(x*.37+z*.91);if(inTown(x,z)||!inLand(x,z)||hfSegGap(HF_HIGH,x,z)<22||taken(x,z,15))continue;
     const wood=hfRnd(Math.floor(x/150)*5+Math.floor(z/130)*11)>.5;
-    if(!wood&&v<.62){const c=[0x8fae3f,0xc9a83c,0x6f9a3a,0x9b6a3c,0xb7c25a][n++%5];(fields[c]=fields[c]||[]).push([x,.07+hfRnd(n)*.01,z,27+v*6,.05,25+hfRnd(n*3)*8])}
+    if(!wood&&v<.62){const c=[0x47703a,0x50763a,0x5a7a3c][n++%3];(fields[c]=fields[c]||[]).push([x,.07+hfRnd(n)*.01,z,27+v*6,.05,25+hfRnd(n*3)*8])}
     else for(let k=0;k<(wood?7:3);k++){const tx=x+(hfRnd(x+k*5)-.5)*30,tz=z+(hfRnd(z+k*9)-.5)*30,s=.8+hfRnd(k+x+z);trunks.push([tx,1.4*s,tz,.5,2.8*s,.5]);(z<-430&&x<-250?pines:crowns).push([tx,3.6*s,tz,3*s,3.4*s,3*s])}}
   const b=BK();for(const c in fields)inst(b,+c,fields[c]);inst(b,0x6b4a2c,trunks);inst(new THREE.SphereGeometry(.5,7,5),0x2f7a36,crowns);inst(new THREE.ConeGeometry(.55,1.3,7),0x1f5a3a,pines);
   window.HF_FILL={fields:n,trees:trunks.length,buildings:count}}
@@ -6134,7 +6134,7 @@ const HF_FPARS='varying vec3 vHfW;\nuniform vec3 hfSun;uniform float hfDay;\nvar
 /* grain fades with distance so far surfaces do not shimmer */
 const HF_COLOR='{float hd=1.0-smoothstep(25.0,90.0,distance(vHfW,cameraPosition));float g=hfN(vHfW*2.3)*0.6+hfN(vHfW*9.0)*0.4;diffuseColor.rgb*=1.0+(g-0.5)*0.22*hd+(hfN(vHfW*0.11)-0.5)*0.12;if(vHfW.y>0.25)diffuseColor.rgb*=mix(0.78,1.0,smoothstep(0.25,3.2,vHfW.y));}\n';
 const HF_TEX='{vec3 nn=abs(normalize(cross(dFdx(vHfL),dFdy(vHfL))));vec2 u=nn.y>0.6?vHfL.xz:(nn.x>nn.z?vHfL.zy:vHfL.xy);float fw=fwidth(u.x)+fwidth(u.y);float k=1.0-smoothstep(0.04,0.22,fw);vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));float sat=mx>0.0?(mx-mn)/mx:0.0;float t=1.0;vec3 q=vec3(u,0.0);'
-+'if(sat>0.25&&c.g>=mx){t=0.86+0.28*hfN(q*vec3(14.0,5.0,1.0));}'
++'if(sat>0.25&&c.g>=mx){t=0.96+0.08*hfN(q*2.5);}'
 +'else if(sat>0.3&&c.r>=mx&&c.g>c.b*1.15&&mx<0.45){t=0.84+0.3*hfN(vec3(u.x*18.0,u.y*1.6,0.0));t*=1.0-0.22*step(0.94,fract(u.x*1.7));}'
 +'else if(sat>0.3&&c.r>=mx&&nn.y<0.6){vec2 b=vec2(u.x*1.8+step(1.0,mod(u.y*4.0,2.0))*0.5,u.y*4.0);float m=max(step(0.9,fract(b.x)),step(0.84,fract(b.y)));t=mix(0.9+0.2*hfH(vec3(floor(b),1.0)),1.35,m);}'
 +'else if(sat<0.3&&mx<0.22){t=0.82+0.36*hfN(q*16.0)+step(0.93,hfH(floor(q*22.0)))*0.5;}'
@@ -6142,7 +6142,7 @@ const HF_TEX='{vec3 nn=abs(normalize(cross(dFdx(vHfL),dFdy(vHfL))));vec2 u=nn.y>
 +'else if(sat<0.22){t=0.93+0.14*hfN(q*7.0);}'
 +'else{t=1.0-0.12*step(0.965,fract(u.x*0.9))-0.08*step(0.965,fract(u.y*0.9))+0.08*(hfN(q*3.0)-0.5);}'
 +'diffuseColor.rgb*=mix(1.0,t,k);}\n';
-const HF_GRADE='{vec3 c=gl_FragColor.rgb;float l=dot(c,vec3(0.299,0.587,0.114));c=mix(vec3(l),c,1.1);c=pow(max(c,0.0),vec3(0.94));gl_FragColor.rgb=c;}\n';
+const HF_GRADE='{vec3 c=gl_FragColor.rgb;float l=dot(c,vec3(0.299,0.587,0.114));c=mix(vec3(l),c,1.02);gl_FragColor.rgb=c;}\n';
 (()=>{let on=true;try{on=localStorage.getItem('hf_gfx36')!=='0'}catch(e){}const done=new Set();let broken=false;
  const patch=sh=>{if(!HF_U.hfSun.value)HF_U.hfSun.value=new THREE.Vector3(.5,.8,.3).normalize();if(!sh.vertexShader.includes('#include <project_vertex>')||!sh.fragmentShader.includes('#include <color_fragment>'))return;
   sh.vertexShader=HF_VPARS+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n'+HF_VERT);
@@ -6255,8 +6255,8 @@ function hfBake(list,uvs){let n=0;for(const q of list)n+=q.count;const P_=new Fl
    if(U){U[u2]=uv?uv.getX(v):0;U[u2+1]=uv?uv.getY(v):0;u2+=2}}}
  return{P:P_,N,C,U}}
 (()=>{let first=null,chunks=[],start=0,done=false;const mats=new Map(),banned=new Set();
- const okMat=m=>m&&(m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshStandardMaterial)&&!m.transparent&&!m.vertexColors&&!m.alphaTest&&m.visible!==false;
- const keyOf=m=>(m.map?m.map.uuid:'-')+'|'+(m.emissive?m.emissive.getHex()+':'+(m.emissiveIntensity??1):'0')+'|'+m.side;
+ const okMat=m=>m&&(m.isMeshBasicMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshStandardMaterial)&&!m.transparent&&!m.vertexColors&&!m.alphaTest&&m.visible!==false;
+ const keyOf=m=>(m.isMeshBasicMaterial?'b':'')+(m.map?m.map.uuid:'-')+'|'+(m.emissive?m.emissive.getHex()+':'+(m.emissiveIntensity??1):'0')+'|'+m.side;
  function skipSet(){const s=new Set([P,...VH.map(v=>v.m),...NP.map(n=>n.m),...CP.map(c=>c.m),...(typeof AN!=='undefined'?AN.map(a=>a.m):[])]);for(const b of BD){if(b.roof)s.add(b.roof);if(b.walls)b.walls.forEach(w=>s.add(w))}return s}
  function meshes(){const skip=skipSet(),out=[],walk=o=>{if(skip.has(o)||o.isLight||!o.visible)return;if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!o.userData.keep&&!o.userData.hfFx){const g=o.geometry;
     if(g&&g.attributes&&g.attributes.position&&g.attributes.normal&&g.attributes.position.count<1500){const ms=[].concat(o.material);if(ms.every(okMat)&&o.layers.mask===1){o.updateWorldMatrix(true,false);out.push(o)}}}
@@ -6264,20 +6264,21 @@ function hfBake(list,uvs){let n=0;for(const q of list)n+=q.count;const P_=new Fl
  function build(c){if(c.mesh){W.remove(c.mesh);c.mesh.geometry.dispose()}c.mesh=null;if(!c.list.length)return;const d=hfBake(c.list,c.uv),g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.BufferAttribute(d.P,3));g.setAttribute('normal',new THREE.BufferAttribute(d.N,3));g.setAttribute('color',new THREE.BufferAttribute(d.C,3));if(d.U)g.setAttribute('uv',new THREE.BufferAttribute(d.U,2));
   c.mesh=new THREE.Mesh(g,c.mat);c.mesh.userData.keep=true;W.add(c.mesh)}
- function hide(o){o.layers.set(31);o.userData.hfFused=1;if(!o.children.length)o.updateMatrixWorld=function(){}}
- function show(o){delete o.updateMatrixWorld;o.layers.set(0);delete o.userData.hfFused}
+ function hide(o){if(o.userData.hfFused)return;o.userData.hfFused=1;if(o.children.length){o.layers.set(31);return}o.userData.hfPar=o.parent;o.parent.remove(o)}
+ function show(o){const p=o.userData.hfPar;if(p){p.add(o);delete o.userData.hfPar}o.layers.set(0);delete o.userData.hfFused}
  function fuse(){const cells=new Map();let pieces=0;
   for(const o of first.keys()){if(!o.parent||hfSig(o)!==first.get(o))continue;const g=o.geometry,multi=Array.isArray(o.material),total=g.index?g.index.count:g.attributes.position.count;
    const parts=multi?(g.groups.length?g.groups:[]):[{start:0,count:total,materialIndex:0}];if(!parts.length)continue;const e=o.matrixWorld.elements,cell=Math.floor(e[12]/120)+','+Math.floor(e[14]/120);
    for(const pt of parts){const m=multi?o.material[pt.materialIndex]:o.material;if(!m)continue;const k=cell+'|'+keyOf(m);let c=cells.get(k);
-    if(!c){let mat=mats.get(keyOf(m));if(!mat){mat=new THREE.MeshLambertMaterial({vertexColors:true,map:m.map||null,side:m.side});if(m.emissive){mat.emissive.copy(m.emissive);mat.emissiveIntensity=m.emissiveIntensity??1}mats.set(keyOf(m),mat)}cells.set(k,c={list:[],mat,uv:!!m.map})}
+    if(!c){let mat=mats.get(keyOf(m));if(!mat){mat=new THREE[m.isMeshBasicMaterial?'MeshBasicMaterial':'MeshLambertMaterial']({vertexColors:true,map:m.map||null,side:m.side});if(m.emissive){mat.emissive.copy(m.emissive);mat.emissiveIntensity=m.emissiveIntensity??1}mats.set(keyOf(m),mat)}cells.set(k,c={list:[],mat,uv:!!m.map})}
     c.list.push({o,m,start:pt.start,count:Math.min(pt.count,total-pt.start),h:m.color.getHex(),ps:o.parent===W?null:hfSig(o.parent),sg:hfSig(o),lx:o.position.x,ly:o.position.y,lz:o.position.z})}}
-  for(const c of cells.values()){if(c.list.length<2)continue;build(c);c.list.forEach(q=>hide(q.o));chunks.push(c);pieces+=c.list.length}
+  for(let again=true;again;){again=false;const lone=new Set();for(const c of cells.values())if(c.list.length<2)c.list.forEach(q=>lone.add(q.o));if(lone.size)for(const c of cells.values()){const n=c.list.length;c.list=c.list.filter(q=>!lone.has(q.o));if(c.list.length!==n)again=true}}
+  for(const c of cells.values()){if(!c.list.length)continue;build(c);c.list.forEach(q=>hide(q.o));chunks.push(c);pieces+=c.list.length}
   notify('Speed: '+pieces+' pieces fused into '+chunks.length);console.log('fused',pieces,chunks.length)}
  /* a piece that moves, recolours or disappears is handed back on its own; the rest stay fused */
- function changed(q){const o=q.o;if(!o.parent||!o.visible||q.m.color.getHex()!==q.h)return true;if(o.children.length){if(hfSig(o)!==q.sg)return true}else{const s=o.position;if(Math.abs(s.x-q.lx)+Math.abs(s.y-q.ly)+Math.abs(s.z-q.lz)>.01)return true}
-  if(q.ps!==null&&(hfSig(o.parent)!==q.ps))return true;return false}
- let at=0;function check(){for(let n=0;n<12&&chunks.length;n++){const c=chunks[at++%chunks.length],bad=c.list.filter(changed);if(!bad.length)continue;for(const q of bad){banned.add(q.o);show(q.o)}c.list=c.list.filter(q=>!banned.has(q.o));build(c)}}
+ function changed(q){const o=q.o,par=o.userData.hfPar||o.parent;if(!par||!o.visible||q.m.color.getHex()!==q.h)return true;if(o.children.length){if(hfSig(o)!==q.sg)return true}else{const s=o.position;if(Math.abs(s.x-q.lx)+Math.abs(s.y-q.ly)+Math.abs(s.z-q.lz)>.01)return true}
+  if(q.ps!==null&&(hfSig(par)!==q.ps))return true;return false}
+ let at=0;function check(){for(let n=0;n<12&&chunks.length;n++){const c=chunks[at++%chunks.length],bad=c.list.filter(changed);if(!bad.length)continue;for(const q of bad){banned.add(q.o);show(q.o)}for(const d of chunks)if(d.list.some(q=>banned.has(q.o))){d.list=d.list.filter(q=>!banned.has(q.o));build(d)}}}
  window.hfUnfuse=()=>{for(const c of chunks){c.list.forEach(q=>show(q.o));if(c.mesh)W.remove(c.mesh)}chunks=[]};
  setInterval(()=>{try{if(HF_SAFE||window.hfSafeNow||!HF_FAST||!run||!S||S.ph!=4||PM)return;const now=performance.now();if(!start)start=now;
    if(done)return check();if(!first&&now-start>2500&&window.HF_FILL){first=new Map(meshes().map(o=>[o,hfSig(o)]))}else if(first&&now-start>5500){done=true;fuse()}}catch(e){console.warn('fuse',e);window.hfUnfuse()}},700);
@@ -6314,6 +6315,11 @@ function hfBake(list,uvs){let n=0;for(const q of list)n+=q.count;const P_=new Fl
   }catch(e){console.warn('fx',e)}})();
  setInterval(()=>{const box=document.querySelector('#hfx');if(!box||box.querySelector('#shsw'))return;const on=read('hf_sunshadow','0')==='1',b=document.createElement('button');b.id='shsw';b.className='hfsw'+(on?' on':'');b.innerHTML='<span><b>Soft sun shadows</b><small>Needs a strong computer</small></span><i></i>';
   b.onclick=e=>{e.stopPropagation();const v=!b.classList.contains('on');b.classList.toggle('on',v);try{localStorage.setItem('hf_sunshadow',v?'1':'0')}catch(x){}shadows(v)};box.insertBefore(b,box.querySelector('.hfln'))},500)})();
+// ===== v50: distant people and vehicles are not drawn; ground plates never flicker =====
+(()=>{const parts=new WeakMap();let i=0;
+ const set=(m,on)=>{let l=parts.get(m);if(!l){l=[];m.traverse(o=>{if(o.isMesh||o.isSprite)l.push(o)});parts.set(m,l)}if(m.userData.hfFar===!on)return;m.userData.hfFar=!on;for(const o of l)o.layers.set(on?0:31)};
+ setInterval(()=>{try{if(!run||!S||S.ph!=4)return;const p=P.position,air=p.y>12?1.4:1;
+  for(const[list,lim]of[[NP,75],[VH,150],[CP,150],[typeof AN!=='undefined'?AN:[],80]])for(const e of list){if(!e||!e.m||e===S.drv)continue;const q=e.m.position,d=Math.hypot(q.x-p.x,q.z-p.z);set(e.m,d<lim*air+(e.m.userData.hfFar?0:8))}}catch(e){console.warn('far people',e)}},450)})();
 // ======== 99-boot: start the game ========
 ensureUI();deviceInit();applyGfx();intro();loop();
 
